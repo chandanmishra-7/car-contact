@@ -2,130 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact the car owner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Contact the car owner · KA 05 NQ 0950</title>
 <meta name="robots" content="noindex">
 <style>
-  :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 16px 40px; }
-  main { width:100%; max-width:420px; }
-  h1 { font-size:1.5rem; margin:8px 0 4px; }
-  p.sub { color:var(--muted); margin:0 0 20px; font-size:.95rem; line-height:1.4; }
+  :root {
+    --bg:#0f172a; --card:#1e293b; --card-hi:#273449; --line:#334155;
+    --text:#f1f5f9; --muted:#94a3b8;
+    --yellow:#FFD60A; --green:#22c55e; --green-deep:#0a8f3c;
+    --bar-h:96px;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:440px; margin:0 auto; padding:20px 16px calc(var(--bar-h) + 28px + env(safe-area-inset-bottom)); }
+
+  /* Header */
+  .plate { display:inline-flex; align-items:stretch; background:var(--green-deep); border:3px solid var(--yellow); border-radius:10px; overflow:hidden; box-shadow:0 0 0 2px #052e16, 0 4px 14px rgba(34,197,94,.3); }
+  .plate .ev { background:var(--yellow); color:#052e16; font-weight:900; font-size:1.05rem; padding:4px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+  .plate .ev small { font-size:.62rem; letter-spacing:1px; margin-top:2px; }
+  .plate .num { color:#fff; font-weight:800; font-size:1.2rem; letter-spacing:2px; padding:8px 14px; font-family:"Arial Black",system-ui,sans-serif; }
+  h1 { font-size:1.45rem; margin:16px 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:.95rem; line-height:1.45; }
+
+  /* Step labels */
+  .step { display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:22px 0 10px; }
+  .step b { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--card-hi); color:var(--text); font-size:.72rem; }
+  .step .opt-tag { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:500; font-size:.78rem; }
+
+  /* Reason grid */
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  button.opt { background:var(--card); color:var(--text); border:2px solid transparent; border-radius:14px; padding:16px 10px; font-size:.95rem; cursor:pointer; text-align:center; line-height:1.3; }
-  button.opt .e { display:block; font-size:1.6rem; margin-bottom:4px; }
-  button.opt.sel { border-color:var(--accent); background:#14532d; }
-  label { display:block; margin:18px 0 6px; font-size:.9rem; color:var(--muted); }
-  textarea, input { width:100%; background:var(--card); color:var(--text); border:1px solid #334155; border-radius:12px; padding:12px; font-size:1rem; font-family:inherit; }
-  textarea { min-height:80px; resize:vertical; }
-  #send { width:100%; margin-top:20px; padding:16px; font-size:1.1rem; font-weight:600; border:none; border-radius:14px; background:var(--accent); color:#052e16; cursor:pointer; }
-  #send:disabled { opacity:.5; cursor:not-allowed; }
-  #status { margin-top:16px; padding:14px; border-radius:12px; display:none; line-height:1.4; }
-  #status.ok { display:block; background:#14532d; }
-  #status.err { display:block; background:#7f1d1d; }
-  /* EV number plate: green with white letters, with a yellow EV badge */
-  .plate { display:inline-flex; align-items:stretch; background:#0a8f3c; border:3px solid #fde047; border-radius:10px; overflow:hidden; box-shadow:0 0 0 2px #052e16, 0 4px 14px rgba(34,197,94,.35); }
-  .plate .ev { background:#fde047; color:#052e16; font-weight:900; font-size:1.1rem; padding:4px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
-  .plate .ev small { font-size:.65rem; letter-spacing:1px; margin-top:2px; }
-  .plate .num { color:#fff; font-weight:800; font-size:1.25rem; letter-spacing:2px; padding:8px 14px; font-family:"Arial Black",system-ui,sans-serif; }
-  .foot { margin-top:28px; font-size:.8rem; color:var(--muted); text-align:center; line-height:1.4; }
+  .grid.nudge { animation:nudge .45s ease; }
+  @keyframes nudge { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  button.opt { position:relative; min-height:84px; background:var(--card); color:var(--text); border:2px solid transparent; border-radius:16px; padding:14px 10px; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; text-align:center; line-height:1.25; transition:transform .12s, background .15s, border-color .15s; }
+  button.opt:active { transform:scale(.97); }
+  button.opt .e { display:block; font-size:1.65rem; margin-bottom:6px; }
+  button.opt[aria-pressed="true"] { border-color:var(--yellow); background:#3a3410; }
+  button.opt[aria-pressed="true"]::after { content:"✓"; position:absolute; top:7px; right:9px; width:20px; height:20px; border-radius:50%; background:var(--yellow); color:#0f172a; font-size:.75rem; font-weight:900; display:grid; place-items:center; }
+  .grid.flash button.opt { border-color:rgba(255,214,10,.55); }
+
+  /* Optional fields */
+  textarea, input { width:100%; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:1rem; font-family:inherit; }
+  textarea:focus, input:focus { outline:none; border-color:var(--yellow); }
+  textarea { min-height:72px; resize:vertical; }
+  .field + .field { margin-top:10px; }
+  .help { color:var(--muted); font-size:.8rem; margin:6px 2px 0; line-height:1.4; }
+
+  .info { margin-top:26px; padding:14px; border-radius:14px; background:rgba(148,163,184,.08); color:var(--muted); font-size:.82rem; line-height:1.5; }
+  .info strong { color:var(--text); }
+  .step .opt-tag.req { color:var(--yellow); font-weight:700; }
+  textarea.need { border-color:var(--yellow); box-shadow:0 0 0 3px rgba(255,214,10,.18); }
+  .req-msg { display:none; color:var(--yellow); font-size:.8rem; margin:6px 2px 0; }
+  .req-msg.show { display:block; }
+  .field.nudge { animation:nudge .45s ease; }
+
+  /* Sticky action bar */
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:10; background:rgba(15,23,42,.92); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bar-inner { max-width:440px; margin:0 auto; display:flex; gap:10px; }
+  .btn { height:60px; border-radius:16px; font:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .12s, opacity .15s, background .15s; }
+  .btn:active { transform:scale(.97); }
+  #send { flex:1 1 auto; border:none; background:var(--yellow); color:#0f172a; flex-direction:column; gap:1px; padding:0 12px; }
+  #send .l1 { font-size:1.08rem; font-weight:800; }
+  #send .l2 { font-size:.78rem; font-weight:600; opacity:.75; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #send.idle { background:#3b3b2a; color:#e5e2b8; }
+  #send.done { background:var(--green); color:#052e16; }
+  #send.busy { opacity:.7; pointer-events:none; }
+  #call { flex:0 0 32%; text-decoration:none; background:transparent; color:var(--text); border:2px solid var(--line); font-size:1rem; font-weight:700; }
+  #call svg { width:20px; height:20px; }
+
+  /* Toast */
+  #toast { position:fixed; left:16px; right:16px; bottom:calc(var(--bar-h) + 12px + env(safe-area-inset-bottom)); z-index:11; max-width:408px; margin:0 auto; padding:14px 16px; border-radius:14px; font-size:.92rem; line-height:1.4; box-shadow:0 10px 30px rgba(0,0,0,.4); transform:translateY(16px); opacity:0; pointer-events:none; transition:all .25s ease; }
+  #toast.show { transform:none; opacity:1; }
+  #toast.ok { background:#14532d; }
+  #toast.err { background:#7f1d1d; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="plate">
-    <span class="ev">⚡<small>EV</small></span>
+  <div class="plate" aria-label="Vehicle KA 05 NQ 0950, electric">
+    <span class="ev" aria-hidden="true">⚡<small>EV</small></span>
     <span class="num">KA 05 NQ 0950</span>
   </div>
-  <h1>🚗 Need the owner?</h1>
-  <p class="sub">Tap a reason and send. The owner gets an instant alert on their phone. No app or sign-up needed, and no phone numbers are shown.</p>
+  <h1>Need the owner?</h1>
+  <p class="sub">Pick a reason and tap <strong>Send alert</strong>. The owner gets it on their phone instantly. No app, no sign-up, no numbers shared.</p>
 
-  <div class="grid" id="opts">
-    <button class="opt" data-msg="Your car is blocking my vehicle. Please move it." data-pri="5" data-tag="no_entry"><span class="e">🚧</span>Blocking my car</button>
-    <button class="opt" data-msg="Your car's lights are on." data-pri="4" data-tag="bulb"><span class="e">💡</span>Lights are on</button>
-    <button class="opt" data-msg="A window or door of your car is open." data-pri="4" data-tag="window"><span class="e">🪟</span>Window / door open</button>
-    <button class="opt" data-msg="Your car has been hit or damaged." data-pri="5" data-tag="rotating_light"><span class="e">💥</span>Car hit / damaged</button>
-    <button class="opt" data-msg="Your car may be towed soon." data-pri="5" data-tag="warning"><span class="e">🚨</span>About to be towed</button>
-    <button class="opt" data-msg="Someone needs to reach you about your car." data-pri="3" data-tag="speech_balloon"><span class="e">💬</span>Something else</button>
+  <div class="step"><b>1</b> What's the issue?</div>
+  <div class="grid" id="opts" role="group" aria-label="Reason">
+    <button class="opt" aria-pressed="false" data-label="Blocking my car" data-msg="Your car is blocking my vehicle. Please move it." data-pri="5" data-tag="no_entry"><span class="e">🚧</span>Blocking my car</button>
+    <button class="opt" aria-pressed="false" data-label="Lights are on" data-msg="Your car's lights are on." data-pri="4" data-tag="bulb"><span class="e">💡</span>Lights are on</button>
+    <button class="opt" aria-pressed="false" data-label="Window / door open" data-msg="A window or door of your car is open." data-pri="4" data-tag="window"><span class="e">🪟</span>Window / door open</button>
+    <button class="opt" aria-pressed="false" data-label="Car hit / damaged" data-msg="Your car has been hit or damaged." data-pri="5" data-tag="rotating_light"><span class="e">💥</span>Car hit / damaged</button>
+    <button class="opt" aria-pressed="false" data-label="About to be towed" data-msg="Your car may be towed soon." data-pri="5" data-tag="warning"><span class="e">🚨</span>About to be towed</button>
+    <button class="opt" aria-pressed="false" data-label="Something else" data-msg="Someone needs to reach you about your car." data-pri="3" data-tag="speech_balloon"><span class="e">💬</span>Something else</button>
   </div>
 
-  <label for="note">Add details (optional)</label>
-  <textarea id="note" maxlength="300" placeholder="e.g. I'm in the white Swift right behind you"></textarea>
+  <div class="step" id="step2"><b>2</b> Add details <span class="opt-tag" id="detailsTag">Optional</span></div>
+  <div class="field" id="noteField">
+    <textarea id="note" maxlength="300" placeholder="e.g. I'm in the white Swift right behind you" aria-label="Details"></textarea>
+    <p class="req-msg" id="reqMsg">Please tell the owner what the issue is.</p>
+  </div>
+  <div class="field">
+    <input id="callback" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Your number, if you'd like a call back" aria-label="Your number for a call back">
+    <p class="help">Shared only with the owner, and only if you fill it in.</p>
+  </div>
 
-  <label for="callback">Your number for a call back (optional)</label>
-  <input id="callback" type="tel" maxlength="20" placeholder="Only if you want the owner to call you">
-
-  <button id="send" disabled>Select a reason</button>
-  <div id="status"></div>
-
-  <div style="margin:26px 0 10px;text-align:center;color:var(--muted);font-size:.85rem;">— or talk to the owner —</div>
-  <button id="call" style="width:100%;padding:16px;font-size:1.1rem;font-weight:600;border:2px solid var(--accent);border-radius:14px;background:transparent;color:var(--accent);cursor:pointer;">📞 Call the owner (free internet call)</button>
-  <p style="color:var(--muted);font-size:.8rem;text-align:center;margin:8px 0 0;line-height:1.4;">Opens a Google Meet call in your browser. No account needed: enter any name and tap "Ask to join". Neither of you sees the other's number.</p>
-
-  <p class="foot">Messages go straight to the owner as a phone notification.<br>Please use this only for genuine issues. Thank you! 🙏</p>
+  <div class="info">
+    <strong>Prefer to talk?</strong> Tap <strong>Call</strong> below to ring the owner on a regular phone call.
+    <br><br>Please use this only for genuine issues. Thank you! 🙏
+  </div>
 </main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="bar" aria-label="Actions">
+  <div class="bar-inner">
+    <button id="send" class="btn idle"><span class="l1">Send alert</span><span class="l2">Pick a reason above</span></button>
+    <a id="call" class="btn" href="tel:+918031652578" aria-label="Call the owner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      Call
+    </a>
+  </div>
+</nav>
 
 <script>
   // Your private notification channel. Subscribe to this exact name in the ntfy app.
   const TOPIC = "car-a1b47e84792a22e17427";
   const COOLDOWN_SEC = 60;
 
-  const opts = document.querySelectorAll(".opt");
+  const grid = document.getElementById("opts");
+  const opts = grid.querySelectorAll(".opt");
   const sendBtn = document.getElementById("send");
-  const statusEl = document.getElementById("status");
-  let chosen = null;
+  const l1 = sendBtn.querySelector(".l1"), l2 = sendBtn.querySelector(".l2");
+  const toast = document.getElementById("toast");
+  let chosen = null, toastTimer = null;
+  const note = document.getElementById("note"), noteField = document.getElementById("noteField");
+  const detailsTag = document.getElementById("detailsTag"), reqMsg = document.getElementById("reqMsg");
+  const PH_OPTIONAL = note.placeholder, PH_REQUIRED = "What's the issue? e.g. Your tyre looks flat";
+  const needsDetails = () => !!chosen && chosen.dataset.label === "Something else";
+  const detailsMissing = () => needsDetails() && note.value.trim().length < 3;
+
+  function updateRequired() {
+    const req = needsDetails();
+    detailsTag.textContent = req ? "Required" : "Optional";
+    detailsTag.classList.toggle("req", req);
+    note.placeholder = req ? PH_REQUIRED : PH_OPTIONAL;
+    note.classList.toggle("need", detailsMissing());
+    if (!detailsMissing()) reqMsg.classList.remove("show");
+  }
+
+  function askForDetails() {
+    reqMsg.classList.add("show"); note.classList.add("need");
+    noteField.scrollIntoView({ behavior: "smooth", block: "center" });
+    noteField.classList.remove("nudge"); void noteField.offsetWidth; noteField.classList.add("nudge");
+    setTimeout(() => note.focus({ preventScroll: true }), 350);
+    buzz([20, 40, 20]);
+  }
+  note.addEventListener("input", () => { updateRequired(); refreshSend(); });
+
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  function lastSent() { try { return +localStorage.getItem("lastSent") || 0; } catch (e) { return 0; } }
+  function secsLeft() { return Math.max(0, Math.ceil(COOLDOWN_SEC - (Date.now() - lastSent()) / 1000)); }
+
+  function setSend(state, line1, line2) {
+    sendBtn.className = "btn " + state;
+    l1.textContent = line1; l2.textContent = line2 || "";
+    l2.style.display = line2 ? "" : "none";
+  }
+
+  function refreshSend() {
+    if (secsLeft() > 0) setSend("done", "✓ Alert sent", "Send another in " + secsLeft() + "s");
+    else if (detailsMissing()) setSend("idle", "Send alert", "Add details below");
+    else if (chosen) setSend("", "Send alert", chosen.dataset.label);
+    else setSend("idle", "Send alert", "Pick a reason above");
+  }
 
   opts.forEach(b => b.addEventListener("click", () => {
-    opts.forEach(x => x.classList.remove("sel"));
-    b.classList.add("sel");
-    chosen = b;
-    if (!cooling()) { sendBtn.disabled = false; sendBtn.textContent = "Notify the owner"; }
+    opts.forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    chosen = b; buzz(10); updateRequired(); refreshSend();
+    if (needsDetails()) { noteField.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => note.focus({ preventScroll: true }), 350); }
   }));
 
-  function lastSent() { try { return +localStorage.getItem("lastSent") || 0; } catch (e) { return 0; } }
-  function cooling() { return (Date.now() - lastSent()) / 1000 < COOLDOWN_SEC; }
+  function showToast(kind, msg) {
+    toast.className = kind + " show"; toast.textContent = msg;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+  }
 
   sendBtn.addEventListener("click", async () => {
-    if (!chosen) return;
-    if (cooling()) { show("err", "Already sent. Please wait a minute before sending again."); return; }
-    const note = document.getElementById("note").value.trim();
+    if (secsLeft() > 0) { showToast("ok", "Your alert was sent. The owner has been notified."); return; }
+    if (!chosen) {
+      // Guide the person instead of a dead disabled button
+      grid.scrollIntoView({ behavior: "smooth", block: "center" });
+      grid.classList.remove("nudge"); void grid.offsetWidth; grid.classList.add("nudge", "flash");
+      setTimeout(() => grid.classList.remove("flash"), 900);
+      buzz([20, 40, 20]); return;
+    }
+    if (detailsMissing()) { askForDetails(); return; }
+    const noteText = note.value.trim();
     const cb = document.getElementById("callback").value.replace(/[^\d+ ]/g, "").trim();
     let body = chosen.dataset.msg;
-    if (note) body += "\n\nNote: " + note;
+    if (noteText) body += "\n\nNote: " + noteText;
     if (cb) body += "\n\nCall back: " + cb;
 
-    sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+    setSend("busy", "Sending…", chosen.dataset.label);
     try {
       const headers = { "Title": "Car alert: KA05NQ0950", "Priority": chosen.dataset.pri, "Tags": chosen.dataset.tag };
       if (cb) headers["Actions"] = "view, Call back, tel:" + cb.replace(/ /g, "");
       const r = await fetch("https://ntfy.sh/" + TOPIC, { method: "POST", body, headers });
       if (!r.ok) throw new Error(r.status);
       try { localStorage.setItem("lastSent", Date.now()); } catch (e) {}
-      show("ok", "✅ Sent! The owner has been notified." + (cb ? " They may call you back." : " Please give them a few minutes."));
-      sendBtn.textContent = "Sent";
+      buzz(30);
+      showToast("ok", "✅ Sent! The owner has been notified." + (cb ? " They may call you back." : " Please give them a few minutes."));
+      const t = setInterval(() => { refreshSend(); if (secsLeft() === 0) clearInterval(t); }, 1000);
+      refreshSend();
     } catch (e) {
-      show("err", "Couldn't send. Please check your internet and try again.");
-      sendBtn.disabled = false; sendBtn.textContent = "Notify the owner";
+      showToast("err", "Couldn't send. Check your internet and try again.");
+      refreshSend();
     }
   });
 
-  // Free masked call. To use Google Meet, paste your permanent Meet link between the quotes,
-  // e.g. "https://meet.google.com/abc-defg-hij". Leave it empty to use Jitsi instead.
-  const MEET_LINK = "https://meet.google.com/fke-mpfi-yce";
-  const JITSI_ROOM = "https://meet.jit.si/CarCall-2bf85ebcda62ea9d#config.startWithVideoMuted=true&config.prejoinConfig.enabled=false";
-  const CALL_ROOM = MEET_LINK.trim() || JITSI_ROOM;
-  document.getElementById("call").addEventListener("click", () => {
-    // Ring the owner's phone with a "Join call" button, then open the call for the scanner.
+  // Main Call button is a normal phone call to the landline (forwarded to the owner's mobile).
+  // Also send a quiet heads-up so the owner knows who's calling.
+  document.getElementById("call").addEventListener("click", e => {
+    if (detailsMissing()) { e.preventDefault(); askForDetails(); showToast("err", "Please add what the issue is before calling."); return; }
+    const extra = needsDetails() ? " — " + note.value.trim().slice(0, 120) : "";
     fetch("https://ntfy.sh/" + TOPIC, {
       method: "POST",
-      body: "Someone is waiting on a call about your car. Tap Join call.",
-      headers: { "Title": "Incoming call: KA05NQ0950", "Priority": "5", "Tags": "telephone_receiver", "Actions": "view, Join call, " + CALL_ROOM, "Click": CALL_ROOM }
+      body: "Someone is calling you about your car" + (chosen ? " (" + chosen.dataset.label + extra + ")" : "") + ". The call comes via your landline.",
+      headers: { "Title": "Call coming: KA05NQ0950", "Priority": "4", "Tags": "telephone_receiver" }
     }).catch(() => {});
-    setTimeout(() => { window.location.href = CALL_ROOM; }, 400);
   });
 
-  function show(kind, msg) { statusEl.className = kind; statusEl.textContent = msg; }
+  refreshSend();
+  if (secsLeft() > 0) { const t = setInterval(() => { refreshSend(); if (secsLeft() === 0) clearInterval(t); }, 1000); }
 </script>
 </body>
 </html>
