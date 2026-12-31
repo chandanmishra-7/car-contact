@@ -209,30 +209,46 @@
 
     setSend("busy", "Sending…", chosen.dataset.label);
     try {
-      const headers = { "Title": "Car alert: KA05NQ0950", "Priority": chosen.dataset.pri, "Tags": chosen.dataset.tag };
-      if (cb) headers["Actions"] = "view, Call back, tel:" + cb.replace(/ /g, "");
-      const r = await fetch("https://ntfy.sh/" + TOPIC, { method: "POST", body, headers });
-      if (!r.ok) throw new Error(r.status);
+      const msg = { title: "Car alert: KA05NQ0950", message: body, priority: +chosen.dataset.pri, tags: [chosen.dataset.tag] };
+      if (cb) msg.actions = [{ action: "view", label: "Call back", url: "tel:" + cb.replace(/ /g, "") }];
+      await notify(msg);
       try { localStorage.setItem("lastSent", Date.now()); } catch (e) {}
       buzz(30);
       showToast("ok", "✅ Sent! The owner has been notified." + (cb ? " They may call you back." : " Please give them a few minutes."));
       const t = setInterval(() => { refreshSend(); if (secsLeft() === 0) clearInterval(t); }, 1000);
       refreshSend();
     } catch (e) {
-      showToast("err", "Couldn't send. Check your internet and try again.");
+      showToast("err", "Couldn't send. Please try again, or tap Call. (" + e.message + ")");
       refreshSend();
     }
   });
+
+  // Send an alert through ntfy using its JSON format. The body goes as plain text with no custom
+  // headers, so the browser skips the CORS "preflight" check that can block custom-header requests.
+  // If the response still can't be read, retry in no-cors mode (the alert is delivered, the reply is hidden).
+  async function notify(msg) {
+    const payload = JSON.stringify(Object.assign({ topic: TOPIC }, msg));
+    try {
+      const r = await fetch("https://ntfy.sh/", { method: "POST", body: payload });
+      if (r.ok) return true;
+      throw new Error("HTTP " + r.status);
+    } catch (e1) {
+      if (/^HTTP 4/.test(e1.message)) throw e1;
+      try {
+        await fetch("https://ntfy.sh/", { method: "POST", body: payload, mode: "no-cors" });
+        return true;
+      } catch (e2) { throw new Error((e2 && e2.message) || "network"); }
+    }
+  }
 
   // Main Call button is a normal phone call to the landline (forwarded to the owner's mobile).
   // Also send a quiet heads-up so the owner knows who's calling.
   document.getElementById("call").addEventListener("click", e => {
     if (detailsMissing()) { e.preventDefault(); askForDetails(); showToast("err", "Please add what the issue is before calling."); return; }
     const extra = needsDetails() ? " — " + note.value.trim().slice(0, 120) : "";
-    fetch("https://ntfy.sh/" + TOPIC, {
-      method: "POST",
-      body: "Someone is calling you about your car" + (chosen ? " (" + chosen.dataset.label + extra + ")" : "") + ". The call comes via your landline.",
-      headers: { "Title": "Call coming: KA05NQ0950", "Priority": "4", "Tags": "telephone_receiver" }
+    notify({
+      title: "Call coming: KA05NQ0950", priority: 4, tags: ["telephone_receiver"],
+      message: "Someone is calling you about your car" + (chosen ? " (" + chosen.dataset.label + extra + ")" : "") + ". The call comes via your landline."
     }).catch(() => {});
   });
 
