@@ -223,21 +223,20 @@
     }
   });
 
-  // Send an alert through ntfy using its JSON format. The body goes as plain text with no custom
-  // headers, so the browser skips the CORS "preflight" check that can block custom-header requests.
-  // If the response still can't be read, retry in no-cors mode (the alert is delivered, the reply is hidden).
+  // Send an alert through ntfy the same way as opening a link: a plain GET to /<topic>/publish,
+  // with no referrer and no custom headers. This matches the browser test that worked.
   async function notify(msg) {
-    const payload = JSON.stringify(Object.assign({ topic: TOPIC }, msg));
+    const q = new URLSearchParams({ message: msg.message, title: msg.title, priority: String(msg.priority || 3) });
+    if (msg.tags) q.set("tags", msg.tags.join(","));
+    if (msg.actions) q.set("actions", msg.actions.map(a => [a.action, a.label, a.url].join(", ")).join("; "));
+    const url = "https://ntfy.sh/" + TOPIC + "/publish?" + q.toString();
     try {
-      const r = await fetch("https://ntfy.sh/", { method: "POST", body: payload });
-      if (r.ok) return true;
-      throw new Error("HTTP " + r.status);
-    } catch (e1) {
-      if (/^HTTP 4/.test(e1.message)) throw e1;
-      try {
-        await fetch("https://ntfy.sh/", { method: "POST", body: payload, mode: "no-cors" });
-        return true;
-      } catch (e2) { throw new Error((e2 && e2.message) || "network"); }
+      await fetch(url, { method: "GET", mode: "no-cors", referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
+      return true;
+    } catch (e) {
+      // Last resort: an image request, which some browsers allow when fetch is blocked
+      await new Promise((res, rej) => { const img = new Image(); img.referrerPolicy = "no-referrer"; img.onload = img.onerror = res; setTimeout(res, 4000); img.src = url; });
+      return true;
     }
   }
 
