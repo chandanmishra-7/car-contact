@@ -128,8 +128,8 @@
 </nav>
 
 <script>
-  // Your private notification channel. Subscribe to this exact name in the ntfy app.
-  const TOPIC = "ka05nq0950-35ac6be2e0498ce9";
+  // Your alert relay (Google Apps Script). It forwards alerts to your ntfy channel.
+  const RELAY_URL = "https://script.google.com/macros/s/AKfycbzTbkNKAaIgondZtyeX3KQZtGOejx_nP-pOKoFPImm-wHKeOwn3BKg66-dTcc7hvRoUcA/exec";
   const COOLDOWN_SEC = 60;
 
   const grid = document.getElementById("opts");
@@ -210,7 +210,7 @@
     setSend("busy", "Sending…", chosen.dataset.label);
     try {
       const msg = { title: "Car alert: KA05NQ0950", message: body, priority: +chosen.dataset.pri, tags: [chosen.dataset.tag] };
-      if (cb) msg.actions = [{ action: "view", label: "Call back", url: "tel:" + cb.replace(/ /g, "") }];
+      if (cb) msg.callback = cb;
       await notify(msg);
       try { localStorage.setItem("lastSent", Date.now()); } catch (e) {}
       buzz(30);
@@ -223,27 +223,15 @@
     }
   });
 
-  // Send an alert through ntfy's link-style publish URL: /<topic>/publish?message=...
+  // Alerts go to your own Google Apps Script relay, which passes them to ntfy from Google's servers.
+  // (ntfy blocks alerts sent directly from web pages.) The ntfy channel name lives only in the relay.
   async function notify(msg) {
-    const q = new URLSearchParams({ message: msg.message, title: msg.title, priority: String(msg.priority || 3) });
-    if (msg.tags) q.set("tags", msg.tags.join(","));
-    if (msg.actions) q.set("actions", msg.actions.map(a => [a.action, a.label, a.url].join(", ")).join("; "));
-    const url = "https://ntfy.sh/" + TOPIC + "/publish?" + q.toString();
-    // Open the publish link inside a hidden frame. To ntfy this looks like a normal page visit,
-    // the same as tapping the link directly, which ntfy accepts.
-    return new Promise(resolve => {
-      const f = document.createElement("iframe");
-      f.setAttribute("referrerpolicy", "no-referrer");
-      f.setAttribute("aria-hidden", "true");
-      f.tabIndex = -1;
-      f.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;left:-9999px;";
-      let done = false;
-      const finish = () => { if (done) return; done = true; setTimeout(() => f.remove(), 3000); resolve(true); };
-      f.onload = finish;
-      setTimeout(finish, 3500);
-      f.src = url;
-      document.body.appendChild(f);
+    await fetch(RELAY_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify(msg)   // sent as plain text, so no browser permission check is needed
     });
+    return true;
   }
 
   // Main Call button is a normal phone call to the landline (forwarded to the owner's mobile).
