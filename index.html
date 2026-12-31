@@ -223,21 +223,27 @@
     }
   });
 
-  // Send an alert through ntfy the same way as opening a link: a plain GET to /<topic>/publish,
-  // with no referrer and no custom headers. This matches the browser test that worked.
+  // Send an alert through ntfy's link-style publish URL: /<topic>/publish?message=...
   async function notify(msg) {
     const q = new URLSearchParams({ message: msg.message, title: msg.title, priority: String(msg.priority || 3) });
     if (msg.tags) q.set("tags", msg.tags.join(","));
     if (msg.actions) q.set("actions", msg.actions.map(a => [a.action, a.label, a.url].join(", ")).join("; "));
     const url = "https://ntfy.sh/" + TOPIC + "/publish?" + q.toString();
-    try {
-      await fetch(url, { method: "GET", mode: "no-cors", referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
-      return true;
-    } catch (e) {
-      // Last resort: an image request, which some browsers allow when fetch is blocked
-      await new Promise((res, rej) => { const img = new Image(); img.referrerPolicy = "no-referrer"; img.onload = img.onerror = res; setTimeout(res, 4000); img.src = url; });
-      return true;
-    }
+    // Open the publish link inside a hidden frame. To ntfy this looks like a normal page visit,
+    // the same as tapping the link directly, which ntfy accepts.
+    return new Promise(resolve => {
+      const f = document.createElement("iframe");
+      f.setAttribute("referrerpolicy", "no-referrer");
+      f.setAttribute("aria-hidden", "true");
+      f.tabIndex = -1;
+      f.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;left:-9999px;";
+      let done = false;
+      const finish = () => { if (done) return; done = true; setTimeout(() => f.remove(), 3000); resolve(true); };
+      f.onload = finish;
+      setTimeout(finish, 3500);
+      f.src = url;
+      document.body.appendChild(f);
+    });
   }
 
   // Main Call button is a normal phone call to the landline (forwarded to the owner's mobile).
